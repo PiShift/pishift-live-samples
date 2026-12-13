@@ -25,7 +25,7 @@ In the PiShift Live console, open your project:
 
 ```bash
 cd rooms/server
-composer config github-oauth.github.com "$(gh auth token)"   # or a GitHub token with repo access
+composer config --global github-oauth.github.com "$(gh auth token)"   # once per machine; or a token with repo access
 composer install
 cp .env.example .env
 ```
