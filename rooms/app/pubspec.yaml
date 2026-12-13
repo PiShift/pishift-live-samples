@@ -1,0 +1,25 @@
+name: pishift_live_rooms_sample
+description: PiShift Live sample — join a voice and video room.
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.8.0
+  flutter: ">=3.32.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.7.0
+  pishift_live:
+    git:
+      url: https://github.com/PiShift/pishift-live-flutter
+      ref: v1.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

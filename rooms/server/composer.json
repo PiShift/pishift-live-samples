@@ -1,0 +1,17 @@
+{
+    "name": "pishift/live-sample-rooms-server",
+    "description": "PiShift Live sample: a tiny token server for the rooms sample app.",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.2",
+        "pishift/live-php": "^1.0.1"
+    },
+    "repositories": [
+        { "type": "vcs", "url": "https://github.com/PiShift/pishift-live-php" }
+    ],
+    "scripts": {
+        "serve": ["Composer\\Config::disableProcessTimeout", "php -S 0.0.0.0:8080 -t public"]
+    },
+    "config": { "sort-packages": true }
+}
