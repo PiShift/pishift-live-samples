@@ -72,3 +72,61 @@ jobs:
         run: flutter analyze
       - if: env.HAS_TOKEN == 'true'
         run: flutter test
+
+  calls-server:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: calls/server
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.2'
+          tools: composer:v2
+          coverage: none
+      - run: for f in public/index.php src/*.php; do php -l "$f"; done
+      - run: composer validate --no-check-publish
+      - if: env.HAS_TOKEN != 'true'
+        run: echo "::notice::PISHIFT_REPOS_TOKEN is not set; skipped installing and running the server."
+      - if: env.HAS_TOKEN == 'true'
+        env:
+          COMPOSER_AUTH: '{"github-oauth":{"github.com":"${{ secrets.PISHIFT_REPOS_TOKEN }}"}}'
+        run: composer install --no-interaction --prefer-dist
+      - name: Starts without push keys and refuses unsigned webhooks
+        if: env.HAS_TOKEN == 'true'
+        run: |
+          php -S 127.0.0.1:8090 -t public >/dev/null 2>&1 &
+          sleep 1
+          curl -sf 127.0.0.1:8090/ | grep -q '"apns":false,"fcm":false'
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST 127.0.0.1:8090/webhooks/pishift-live -d '{}')" = 401
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST 127.0.0.1:8090/calls -d '{}')" = 500
+
+  calls-app:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: calls/app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@fd55f4c5af5b953cc57a2be44cb082c8f6635e8e # v2.21.0
+        with:
+          flutter-version: '3.44.4'
+      - run: dart format --output=none --set-exit-if-changed -l 120 lib test
+      - if: env.HAS_TOKEN != 'true'
+        run: echo "::notice::PISHIFT_REPOS_TOKEN is not set; skipped analyze and tests (they need the private SDK)."
+      - name: Let pub reach the private SDK repository
+        if: env.HAS_TOKEN == 'true'
+        env:
+          TOKEN: ${{ secrets.PISHIFT_REPOS_TOKEN }}
+        run: git config --global url."https://x-access-token:${TOKEN}@github.com/PiShift/".insteadOf "https://github.com/PiShift/"
+      - if: env.HAS_TOKEN == 'true'
+        run: flutter pub get
+      - if: env.HAS_TOKEN == 'true'
+        run: flutter analyze
+      - if: env.HAS_TOKEN == 'true'
+        run: flutter test
