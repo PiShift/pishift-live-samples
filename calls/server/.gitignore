@@ -1,0 +1,6 @@
+/vendor
+/data
+.env
+auth.json
+*.p8
+*service-account*.json

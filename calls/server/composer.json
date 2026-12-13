@@ -1,0 +1,22 @@
+{
+    "name": "pishift/live-sample-calls-server",
+    "description": "PiShift Live sample: the backend for two phones calling each other (calls, webhooks, APNs and FCM pushes).",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": "^8.2",
+        "ext-curl": "*",
+        "ext-openssl": "*",
+        "pishift/live-php": "^1.1"
+    },
+    "autoload": {
+        "psr-4": { "Sample\\": "src/" }
+    },
+    "repositories": [
+        { "type": "vcs", "url": "https://github.com/PiShift/pishift-live-php" }
+    ],
+    "scripts": {
+        "serve": ["Composer\\Config::disableProcessTimeout", "php -S 0.0.0.0:8090 -t public"]
+    },
+    "config": { "sort-packages": true }
+}
