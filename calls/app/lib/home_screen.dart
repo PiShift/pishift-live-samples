@@ -8,10 +8,22 @@ import 'session.dart';
 
 /// Call someone, and show every call (placed or answered) on the SDK's call screen.
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.session, required this.onSignOut});
+  const HomeScreen({
+    super.key,
+    required this.session,
+    required this.onSignOut,
+    this.requestPermissions = PiShiftCalls.requestPermissions,
+    this.ios,
+  });
 
   final Session session;
   final Future<void> Function() onSignOut;
+
+  /// Asks for the microphone (and camera): replaced in tests.
+  final Future<bool> Function({bool camera}) requestPermissions;
+
+  /// Defaults to the platform; set in tests.
+  final bool? ios;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -35,7 +47,15 @@ class _HomeScreenState extends State<HomeScreen> {
       ..add(calls.errors.listen((e) => _message('Call failed: $e')));
     // A call answered while the app was closed is already going.
     final current = calls.current;
-    if (current != null) WidgetsBinding.instance.addPostFrameCallback((_) => _show(current));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (current != null) {
+        _show(current);
+      } else {
+        // Ask now, while the app is on screen: a call answered on the lock
+        // screen cannot show the microphone prompt.
+        unawaited(widget.requestPermissions(camera: true));
+      }
+    });
   }
 
   @override
@@ -70,6 +90,11 @@ class _HomeScreenState extends State<HomeScreen> {
       return;
     }
     setState(() => _calling = true);
+    if (!await widget.requestPermissions(camera: video)) {
+      _message('Allow the microphone for PiShift Calls in Settings to make calls.');
+      if (mounted) setState(() => _calling = false);
+      return;
+    }
     try {
       await widget.session.call(callee, video: video);
     } catch (e) {
@@ -110,7 +135,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       style: theme.textTheme.headlineSmall,
                     ),
                     const SizedBox(height: 16),
-                    _PushStatus(pushes: session.pushes),
+                    _PushStatus(pushes: session.pushes, ios: widget.ios ?? Platform.isIOS),
                     const SizedBox(height: 32),
                     TextFormField(
                       controller: _callee,
@@ -159,34 +184,51 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 /// Whether this phone can ring, and what to do when it can't.
+///
+/// iPhones ring through a VoIP push sent with the APNs key, so they ring
+/// without Firebase; Firebase only stops a ring answered on another phone.
+/// Android phones ring through Firebase alone.
 class _PushStatus extends StatelessWidget {
-  const _PushStatus({required this.pushes});
+  const _PushStatus({required this.pushes, required this.ios});
   final bool pushes;
+  final bool ios;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final (icon, title, detail) = pushes
-        ? (
-            Icons.notifications_active_outlined,
-            'This phone rings when called',
-            Platform.isIOS ? 'Through CallKit, even when the app is closed.' : 'Even when the app is closed.',
-          )
-        : (
-            Icons.notifications_off_outlined,
-            "This phone can call, but won't ring",
-            'Firebase is not set up: see the sample README.',
-          );
+    final rings = pushes || ios;
+    final (icon, title, detail) = switch ((pushes, ios)) {
+      (true, true) => (
+        Icons.notifications_active_outlined,
+        'This phone rings when called',
+        'Through CallKit, even when the app is closed.',
+      ),
+      (true, false) => (
+        Icons.notifications_active_outlined,
+        'This phone rings when called',
+        'Even when the app is closed.',
+      ),
+      (false, true) => (
+        Icons.notifications_active_outlined,
+        'This phone rings when called',
+        'Through CallKit. Firebase is not set up, so a call answered or cancelled elsewhere rings here until it times out.',
+      ),
+      (false, false) => (
+        Icons.notifications_off_outlined,
+        "This phone can call, but won't ring",
+        'Firebase is not set up: see the sample README.',
+      ),
+    };
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: pushes ? scheme.secondaryContainer : scheme.errorContainer,
+        color: rings ? scheme.secondaryContainer : scheme.errorContainer,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            Icon(icon, color: pushes ? scheme.onSecondaryContainer : scheme.onErrorContainer),
+            Icon(icon, color: rings ? scheme.onSecondaryContainer : scheme.onErrorContainer),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -196,10 +238,10 @@ class _PushStatus extends StatelessWidget {
                     title,
                     style: TextStyle(
                       fontWeight: FontWeight.w600,
-                      color: pushes ? scheme.onSecondaryContainer : scheme.onErrorContainer,
+                      color: rings ? scheme.onSecondaryContainer : scheme.onErrorContainer,
                     ),
                   ),
-                  Text(detail, style: TextStyle(color: pushes ? scheme.onSecondaryContainer : scheme.onErrorContainer)),
+                  Text(detail, style: TextStyle(color: rings ? scheme.onSecondaryContainer : scheme.onErrorContainer)),
                 ],
               ),
             ),

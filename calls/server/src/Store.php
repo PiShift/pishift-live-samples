@@ -61,8 +61,16 @@ final class Store
     {
         $this->update(function (array $data) use ($identity, $deviceId, $device) {
             // A device belongs to one person: signing in as someone else moves it.
+            // A push token belongs to one device: a phone keeps its token when the
+            // app is reinstalled (with a new device id), so drop the old entry.
+            $tokens = array_filter([$device['fcm_token'] ?? null, $device['voip_token'] ?? null]);
             foreach ($data['devices'] as $owner => $devices) {
                 unset($data['devices'][$owner][$deviceId]);
+                foreach ($devices as $id => $other) {
+                    if (array_intersect($tokens, array_filter([$other['fcm_token'] ?? null, $other['voip_token'] ?? null])) !== []) {
+                        unset($data['devices'][$owner][$id]);
+                    }
+                }
                 if ($data['devices'][$owner] === []) {
                     unset($data['devices'][$owner]);
                 }
