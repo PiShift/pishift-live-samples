@@ -524,11 +524,11 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: "v1.2.0"
-      resolved-ref: de605ef72fba89491ab5eddc05f91f275f319ff8
+      ref: "v1.2.1"
+      resolved-ref: "8521fce4bcdfbb74dbf54edd9ea06707879b9be4"
       url: "https://github.com/PiShift/pishift-live-flutter"
     source: git
-    version: "1.2.0"
+    version: "1.2.1"
   platform:
     dependency: transitive
     description:

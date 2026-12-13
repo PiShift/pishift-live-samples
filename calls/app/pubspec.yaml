@@ -17,7 +17,7 @@ dependencies:
   pishift_live:
     git:
       url: https://github.com/PiShift/pishift-live-flutter
-      ref: v1.2.0
+      ref: v1.2.1
   shared_preferences: ^2.5.6
 
 dev_dependencies:

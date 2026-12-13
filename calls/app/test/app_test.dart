@@ -299,14 +299,27 @@ void main() {
   });
 
   group('HomeScreen', () {
-    Future<FakeServer> pumpHome(WidgetTester tester) async {
+    late List<bool> asked;
+    var allowed = true;
+
+    Future<FakeServer> pumpHome(WidgetTester tester, {bool ios = false}) async {
+      asked = [];
       final fake = FakeServer();
       final s = session(fake, FakeCallUi());
       await tester.pumpWidget(
         MaterialApp(
-          home: HomeScreen(session: s, onSignOut: () async {}),
+          home: HomeScreen(
+            session: s,
+            onSignOut: () async {},
+            ios: ios,
+            requestPermissions: ({bool camera = false}) async {
+              asked.add(camera);
+              return allowed;
+            },
+          ),
         ),
       );
+      await tester.pump();
       addTearDown(s.calls.dispose);
       return fake;
     }
@@ -315,6 +328,30 @@ void main() {
       await pumpHome(tester);
       expect(find.text('Amina (amina)'), findsOneWidget);
       expect(find.text("This phone can call, but won't ring"), findsOneWidget);
+    });
+
+    testWidgets('an iPhone rings without Firebase, through its VoIP push', (tester) async {
+      await pumpHome(tester, ios: true);
+      expect(find.text('This phone rings when called'), findsOneWidget);
+      expect(find.textContaining('rings here until it times out'), findsOneWidget);
+    });
+
+    testWidgets('asks for the microphone and camera as soon as it opens', (tester) async {
+      await pumpHome(tester);
+      expect(asked, [true]);
+    });
+
+    testWidgets("won't place a call without the microphone", (tester) async {
+      allowed = false;
+      addTearDown(() => allowed = true);
+      final fake = await pumpHome(tester);
+      await tester.enterText(find.widgetWithText(TextFormField, 'Call'), 'yacine');
+      await tester.tap(find.text('Voice call'));
+      await tester.pump();
+
+      expect(asked.last, isFalse);
+      expect(find.text('Allow the microphone for PiShift Calls in Settings to make calls.'), findsOneWidget);
+      expect(fake.sentTo('/calls'), isEmpty);
     });
 
     testWidgets("won't call yourself", (tester) async {
