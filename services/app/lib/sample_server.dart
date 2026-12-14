@@ -57,7 +57,14 @@ class Listing {
 
 /// The way into a room: the media server, a short-lived participant token and your role there.
 class Join {
-  Join({required this.url, required this.token, required this.room, required this.identity, required this.role});
+  Join({
+    required this.url,
+    required this.token,
+    required this.room,
+    required this.identity,
+    required this.role,
+    this.apiUrl,
+  });
 
   factory Join.fromJson(Map<String, dynamic> json) => Join(
     url: json['url'] as String,
@@ -65,6 +72,7 @@ class Join {
     room: json['room'] as String,
     identity: json['identity'] as String,
     role: json['role'] as String,
+    apiUrl: json['api_url'] is String ? Uri.parse(json['api_url'] as String) : null,
   );
 
   final String url;
@@ -72,6 +80,9 @@ class Join {
   final String room;
   final String identity;
   final String role;
+
+  /// The PiShift Live API the server uses: the SDK sends quality reports and stage actions there.
+  final Uri? apiUrl;
 }
 
 /// What starting, opening, scheduling or joining answers. [hostKey] only comes

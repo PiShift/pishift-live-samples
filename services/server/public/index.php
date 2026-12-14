@@ -195,9 +195,13 @@ respond(404, ['error' => ['code' => 'not_found', 'message' => 'No such endpoint;
 /** @return array<string, mixed>|null The way in for the app: never the API key. */
 function joinOut(?Token $join): ?array
 {
+    global $env;
+
     return $join === null ? null : [
         'url' => $join->url, 'token' => $join->token, 'room' => $join->room,
         'identity' => $join->identity, 'role' => $join->role,
+        // Where the app's SDK sends quality reports and stage actions
+        'api_url' => $env['PISHIFT_LIVE_URL'] ?? Client::DEFAULT_URL,
     ];
 }
 

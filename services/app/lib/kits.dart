@@ -81,14 +81,14 @@ Future<void> openStage(BuildContext context, SampleServer server, Opened opened,
   final isLive = listing.service == Service.live;
   final speaks = join.role == 'host';
 
-  final room = PiShiftRoom();
+  final room = PiShiftRoom(apiUrl: join.apiUrl);
   try {
     await room.join(join.url, join.token, microphone: speaks, camera: speaks && isLive);
   } catch (_) {
     await room.dispose();
     rethrow;
   }
-  final stage = PiShiftStage(room: room, token: join.token);
+  final stage = PiShiftStage(room: room, token: join.token, apiUrl: join.apiUrl);
   if (!context.mounted) {
     await stage.dispose();
     await room.dispose();
@@ -168,7 +168,7 @@ Future<void> openMeeting(
               rethrow;
             }
 
-            final room = PiShiftRoom();
+            final room = PiShiftRoom(apiUrl: join.apiUrl);
             // In the lobby nothing can be published yet: the kit turns them on once admitted.
             final inLobby = join.role == 'waiting';
             try {
