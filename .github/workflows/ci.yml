@@ -103,6 +103,33 @@ jobs:
       - if: env.HAS_TOKEN == 'true'
         run: flutter test
 
+  services-app:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@fd55f4c5af5b953cc57a2be44cb082c8f6635e8e # v2.21.0
+        with:
+          flutter-version: '3.44.4'
+      - run: dart format --output=none --set-exit-if-changed -l 120 lib test
+      - if: env.HAS_TOKEN != 'true'
+        run: echo "::notice::PISHIFT_REPOS_TOKEN is not set; skipped analyze and tests (they need the private SDK)."
+      - name: Let pub reach the private SDK repository
+        if: env.HAS_TOKEN == 'true'
+        env:
+          TOKEN: ${{ secrets.PISHIFT_REPOS_TOKEN }}
+        run: git config --global url."https://x-access-token:${TOKEN}@github.com/PiShift/".insteadOf "https://github.com/PiShift/"
+      - if: env.HAS_TOKEN == 'true'
+        run: flutter pub get
+      - if: env.HAS_TOKEN == 'true'
+        run: flutter analyze
+      - if: env.HAS_TOKEN == 'true'
+        run: flutter test
+
   calls-server:
     runs-on: ubuntu-latest
     defaults:
