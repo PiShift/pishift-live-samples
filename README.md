@@ -9,3 +9,7 @@ Small, complete apps that use PiShift Live, each with a step-by-step README.
 | [services](services/) | Live streaming, audio rooms and meetings: PHP server (host actions with a host key) and Flutter app with the SDK's ready-made screens |
 
 Docs: https://api.live.pishift.co/docs
+
+## License
+
+MIT. See [LICENSE](LICENSE).

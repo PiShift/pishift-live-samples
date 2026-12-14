@@ -10,7 +10,7 @@ Flutter app ──POST /token──▶ server/ (PHP, holds the API key) ──�
 
 The app never sees your API key. The server decides each person's role (`speaker`, or `listener` with "Listen only"), and can ask for a passcode.
 
-**Time: about 10 minutes.** You need PHP 8.2+ with Composer, Flutter 3.32+, and Xcode or Android Studio. The repositories are private to PiShift, so you also need GitHub access to them.
+**Time: about 10 minutes.** You need PHP 8.2+ with Composer, Flutter 3.32+, and Xcode or Android Studio.
 
 ## 1. Get a key and two roles (2 minutes)
 
@@ -25,7 +25,6 @@ In the PiShift Live console, open your project:
 
 ```bash
 cd rooms/server
-composer config --global github-oauth.github.com "$(gh auth token)"   # once per machine; or a token with repo access
 composer install
 cp .env.example .env
 ```
@@ -80,6 +79,5 @@ For your own app, replace the generated identity in `index.php` with your user's
 | `unknown_role` | Create the `speaker` and `listener` roles, or set `SPEAKER_ROLE` and `LISTENER_ROLE` in `.env`. |
 | `unauthenticated` | The key is wrong or revoked. |
 | Joined, but no camera | Simulators have no camera; use a real phone. Check that the app was allowed to use the camera. |
-| `composer install` asks for credentials | The library is in a private repository; see step 2. |
 
 More in the docs: https://api.live.pishift.co/docs

@@ -14,9 +14,7 @@ dependencies:
   pishift_live:
     git:
       url: https://github.com/PiShift/pishift-live-flutter
-      # The UI kits arrive in 1.3.0. Until that version is tagged this follows
-      # main; it moves to `ref: v1.3.0` once the tag exists.
-      ref: main
+      ref: v1.3.0
 
 dev_dependencies:
   flutter_test:
