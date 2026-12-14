@@ -46,6 +46,36 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' 127.0.0.1:8080/nope)" = 404
           test "$(curl -s -o /dev/null -w '%{http_code}' -X POST 127.0.0.1:8080/token -d '{}')" = 500
 
+  services-server:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/server
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.2'
+          tools: composer:v2
+          coverage: none
+      - run: php -l public/index.php
+      - run: composer validate --no-check-publish
+      - if: env.HAS_TOKEN != 'true'
+        run: echo "::notice::PISHIFT_REPOS_TOKEN is not set; skipped installing and running the server."
+      - if: env.HAS_TOKEN == 'true'
+        env:
+          COMPOSER_AUTH: '{"github-oauth":{"github.com":"${{ secrets.PISHIFT_REPOS_TOKEN }}"}}'
+        run: composer install --no-interaction --prefer-dist
+      - name: Answers on / and 500 without a key
+        if: env.HAS_TOKEN == 'true'
+        run: |
+          php -S 127.0.0.1:8080 -t public >/dev/null 2>&1 &
+          sleep 1
+          test "$(curl -s -o /dev/null -w '%{http_code}' 127.0.0.1:8080/)" = 200
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST 127.0.0.1:8080/lives -d '{}')" = 500
+
   rooms-app:
     runs-on: ubuntu-latest
     defaults:
