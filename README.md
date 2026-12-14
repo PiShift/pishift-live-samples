@@ -6,5 +6,6 @@ Small, complete apps that use PiShift Live, each with a step-by-step README.
 |---|---|
 | [rooms](rooms/) | A voice and video room: PHP token server and Flutter app |
 | [calls](calls/) | Two phones calling each other: PHP server (calls, webhooks, APNs and FCM pushes) and Flutter app with CallKit and Android's call screen |
+| [services](services/) | Live streaming, audio rooms and meetings: PHP server (host actions with a host key) and Flutter app with the SDK's ready-made screens |
 
 Docs: https://api.live.pishift.co/docs
