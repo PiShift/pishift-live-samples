@@ -11,7 +11,7 @@ Flutter app ──GET/POST /lives, /audio-rooms, /meetings──▶ server/ (PHP
 
 The app never sees your API key. Whoever starts a live, opens a room or schedules a meeting gets a **host key** back; the app keeps it in memory and sends it with every host button (bring up, invite, mute, admit, end…). A real app checks its own signed-in user instead.
 
-**Time: about 15 minutes.** You need PHP 8.2+ with Composer, Flutter 3.32+, and Xcode or Android Studio. The repositories are private to PiShift, so you also need GitHub access to them. Use two phones or simulators to see both sides.
+**Time: about 15 minutes.** You need PHP 8.2+ with Composer, Flutter 3.32+, and Xcode or Android Studio. Use two phones or simulators to see both sides.
 
 ## 1. Get a key and switch the services on (2 minutes)
 
@@ -24,16 +24,8 @@ In the PiShift Live console, open your project:
 
 ```bash
 cd services/server
-composer config --global github-oauth.github.com "$(gh auth token)"   # once per machine; or a token with repo access
 composer install
 cp .env.example .env
-```
-
-`composer install` needs `pishift/live-php` 1.2, which installs from GitHub once that version is tagged. Until then, point Composer at a local checkout of [pishift-live-php](https://github.com/PiShift/pishift-live-php) (here next to this repository) before installing, and don't commit the change to `composer.json`:
-
-```bash
-composer config repositories.0 '{"type":"path","url":"../../../pishift-live-php","options":{"versions":{"pishift/live-php":"1.2.0"}}}'
-composer install
 ```
 
 Put your key in `.env` (`PISHIFT_LIVE_KEY=plk_…`). Then start the server:
@@ -96,6 +88,5 @@ For your own app, replace the generated identities and host keys in `index.php` 
 | `meeting_not_open` | The meeting starts later; join closer to its start time. |
 | `wrong_passcode` | Type the passcode the host set when scheduling. |
 | Joined, but no camera | Simulators have no camera; use a real phone. Check that the app was allowed to use the camera and microphone. |
-| `composer install` can't find `pishift/live-php` 1.2 | The version isn't tagged yet; use the local checkout line in step 2. If it asks for credentials, see the `github-oauth` line. |
 
 More in the docs: https://api.live.pishift.co/docs

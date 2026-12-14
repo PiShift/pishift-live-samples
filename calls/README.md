@@ -24,7 +24,6 @@ Your API key, webhook secret, APNs key and Firebase key stay on the server. The 
 - **Two real phones.** Simulators and emulators can't receive VoIP pushes, and the iOS simulator can't show CallKit's call screen. An iPhone and an Android phone, two iPhones or two Android phones all work.
 - For iPhones: an Apple Developer account. For both: a Firebase project (free).
 - A public HTTPS address for the server, so PiShift Live can send it webhooks: deploy it, or run a tunnel such as `cloudflared tunnel --url http://localhost:8090`.
-- GitHub access to PiShift's private repositories (the PHP library and the Flutter SDK).
 
 ## 1. PiShift Live (3 minutes)
 
@@ -52,7 +51,6 @@ In the console, open your project:
 
 ```bash
 cd calls/server
-composer config --global github-oauth.github.com "$(gh auth token)"   # once per machine; or a token with repo access
 composer install
 cp .env.example .env
 ```
