@@ -1,0 +1,4 @@
+#include "Generated.xcconfig"
+
+// Xcode 27 lipo verifies one arch at a time; Apple-silicon simulators only need arm64.
+EXCLUDED_ARCHS[sdk=iphonesimulator*] = x86_64
